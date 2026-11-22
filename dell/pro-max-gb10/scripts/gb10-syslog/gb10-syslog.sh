@@ -73,7 +73,7 @@ $( [ $LOAD_UDP -eq 1 ] && echo 'module(load="imudp")' || true )
 $( [ $LOAD_TCP -eq 1 ] && echo 'module(load="imtcp")' || true )
 $( [ -n "$ALLOWED_SENDERS" ] && printf '$AllowedSender UDP, %s\n$AllowedSender TCP, %s\n' "$ALLOWED_SENDERS" "$ALLOWED_SENDERS" || true )
 template(name=\"AiRemoteFile\" type=\"string\" string=\"$LOG_ROOT/%fromhost%/%\$year%-%\$month%-%\$day%.log\")
-template(name=\"AiRemoteLine\" type=\"string\" string=\"%timegenerated:::date-rfc3339% %fromhost% %syslogtag%%msg:::sp-if-no-1st-sp%%msg:::drop-last-lf%\\n\")
+template(name=\"AiRemoteLine\" type=\"string\" string=\"%timegenerated:::date-rfc3339% %fromhost% %rawmsg:::drop-last-lf%\\n\")
 
 ruleset(name=\"ai_remote\") {
   action(type=\"omfile\" dynaFile=\"AiRemoteFile\" template=\"AiRemoteLine\"

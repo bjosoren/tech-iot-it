@@ -59,6 +59,7 @@ Then in the Horizon Console: **Settings > Event Configuration > Syslog > Add** `
 ## Notes
 
 - What arrives are Horizon **events** (the same as the Events view in the console), not the Connection Server debug logs
+- Each line is the receive time, the sender and the **raw RFC 5424 message** (`%rawmsg%`). Horizon puts Severity, Module and EventType in the structured-data part (`[View@6876 ...]`), and does not always escape quotes in it, so it is kept unparsed and left to the analyzer
 - rsyslog wants file modes as octal with a leading zero: `dirCreateMode="02775"`, not `2775`
 
 ---
