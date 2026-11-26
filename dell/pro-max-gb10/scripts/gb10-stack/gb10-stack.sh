@@ -2,8 +2,9 @@
 # gb10-stack.sh - deploy and manage the local LLM stack for log analysis on a Dell Pro Max GB10
 #
 #   vLLM    (NVIDIA NGC container)  - inference, internal only (127.0.0.1:8000 for debugging)
-#   LiteLLM (OpenAI-compatible API) - the endpoint clients use: http://<host>:4000/v1
-#                                      model alias "log-analyzer"
+#   LiteLLM (OpenAI-compatible API) - the endpoint clients use: http://127.0.0.1:4000/v1
+#                                      model alias "log-analyzer"; localhost only by default
+#                                      (LITELLM_BIND) - put an HTTPS service in front for remote clients
 #
 # Requires gb10-prepare.sh to have been run (/srv/ai, aiops group, stack/.env).
 #
@@ -27,6 +28,7 @@ MAX_MODEL_LEN=262144                             # long context - room for large
 GPU_MEM_UTIL=0.60                                # as in NVIDIA's recipe
 LITELLM_IMAGE="ghcr.io/berriai/litellm:main-stable"
 LITELLM_PORT=4000
+LITELLM_BIND="127.0.0.1"                         # localhost only; "0.0.0.0" exposes the API on every interface
 MODEL_ALIAS="log-analyzer"                       # the name clients ask for
 # =============================================================================
 
@@ -123,7 +125,7 @@ services:
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
     ports:
-      - "0.0.0.0:$LITELLM_PORT:4000"
+      - "$LITELLM_BIND:$LITELLM_PORT:4000"   # localhost only by default - see LITELLM_BIND
     depends_on:
       vllm:
         condition: service_healthy

@@ -13,8 +13,8 @@ Part of the blog series [Dell Pro Max GB10 – Building a local AI log analyzer]
 ## Architecture
 
 ```
-clients (automation platform, scripts)
-        │  http://<host>:4000/v1   model: "log-analyzer"
+clients on the host (analyzer service, scripts)
+        │  http://127.0.0.1:4000/v1   model: "log-analyzer"
         ▼
    LiteLLM  ── one endpoint, one API key, model aliases
         │  http://vllm:8000/v1 (internal Docker network)
@@ -23,6 +23,8 @@ clients (automation platform, scripts)
 ```
 
 Clients ask for the alias `log-analyzer`, never the backend model name, so the model can be swapped without touching any client.
+
+**Both APIs listen on localhost only.** LiteLLM is published on `127.0.0.1:4000` (`LITELLM_BIND`) and vLLM on `127.0.0.1:8000`. The API is plain HTTP, so don't expose it on the network: put an HTTPS service in front of it (in this series, the log analyzer web GUI), or use an SSH tunnel for testing: `ssh -L 4000:127.0.0.1:4000 <host>`. Check with `ss -ltnp | grep -E ':4000|:8000'` – you should only see `127.0.0.1`.
 
 ---
 
@@ -78,7 +80,7 @@ Existing files are never overwritten without `--force`, so manual changes are ke
 ## Calling it
 
 ```bash
-curl http://<host>:4000/v1/chat/completions \
+curl http://127.0.0.1:4000/v1/chat/completions \
   -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"log-analyzer","messages":[{"role":"user","content":"Analyse: ..."}]}'
@@ -90,7 +92,9 @@ The `test` command shows a complete example with a JSON schema for findings (sev
 
 ## Parameters
 
-At the top of the script: `AI_ROOT`, `VLLM_IMAGE`, `MODEL`, `DRAFT_MODEL`, `MAX_MODEL_LEN`, `GPU_MEM_UTIL`, `LITELLM_IMAGE`, `LITELLM_PORT`, `MODEL_ALIAS`.
+At the top of the script: `AI_ROOT`, `VLLM_IMAGE`, `MODEL`, `DRAFT_MODEL`, `MAX_MODEL_LEN`, `GPU_MEM_UTIL`, `LITELLM_IMAGE`, `LITELLM_PORT`, `LITELLM_BIND` (default `127.0.0.1`), `MODEL_ALIAS`.
+
+**Upgrading from an earlier version:** `deploy` doesn't overwrite an existing `compose.yaml`. If yours has `"0.0.0.0:4000:4000"`, change it to `"127.0.0.1:4000:4000"` and run `docker compose up -d` in `/srv/ai/stack`, or redeploy with `--force` (a backup is kept).
 
 ---
 
